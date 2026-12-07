@@ -9,7 +9,6 @@ media_subpath: /assets/img/posts/ids/
 
 [Paper (arXiv)](https://arxiv.org/abs/2502.19930)
 
-> **TL;DR**
 > IDS는 DDS가 무작위 Gaussian noise로 편집 gradient를 계산하던 과정을, FPR로 얻은 guided noise를 사용하는 방식으로 바꿔서 편집 중에도 원본 이미지의 identity를 지킨다.
 {: .prompt-info }
 
@@ -93,13 +92,4 @@ IDS의 한계는 크게 두 가지다.
 
 첫째, FPR이 source 쪽 정보만 사용하고 target prompt 정보는 반영하지 않는다. 그래서 원본을 지키는 데는 강하지만, CLIP score가 다른 방법보다 낮고 복잡한 prompt에서는 편집에 실패하기도 한다.
 
-<!-- Figure 8을 올렸다면 이 줄과 맨 아래 닫는 줄을 지우세요.
-![Figure 8](fig8.png)
-_복잡한 prompt에서의 실패 사례._
--->
-
 둘째, 매 iteration마다 FPR을 돌리기 때문에 연산 비용이 추가된다.
-
-> **내 생각**
-> (여기에 생각을 한두 문장 적기)
-{: .prompt-info }
