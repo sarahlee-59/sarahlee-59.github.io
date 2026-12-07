@@ -9,7 +9,6 @@ media_subpath: /assets/img/posts/논문이름/
 
 [Paper (arXiv)](링크)
 
-> **TL;DR**
 > 
 {: .prompt-info }
 
