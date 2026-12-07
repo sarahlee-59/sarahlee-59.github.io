@@ -1,8 +1,8 @@
 ---
 title: "[Paper Review] Identity-preserving Distillation Sampling by Fixed-Point Iterator (CVPR 2025)"
 date: 2026-12-07 13:00:00 +0900
-categories: [Paper Review, Diffusion]
-tags: [diffusion, image-editing, score-distillation, cvpr2025]
+categories: [Diffusion, Image Editing]
+tags: [stable-diffusion, score-distillation, optimization-based, identity-preservation, training-free, cvpr2025]
 math: true
 media_subpath: /assets/img/posts/ids/
 ---
