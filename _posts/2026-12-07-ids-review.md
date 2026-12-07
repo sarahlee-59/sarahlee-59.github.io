@@ -93,3 +93,5 @@ IDS의 한계는 크게 두 가지다.
 첫째, FPR이 source 쪽 정보만 사용하고 target prompt 정보는 반영하지 않는다. 그래서 원본을 지키는 데는 강하지만, CLIP score가 다른 방법보다 낮고 복잡한 prompt에서는 편집에 실패하기도 한다.
 
 둘째, 매 iteration마다 FPR을 돌리기 때문에 연산 비용이 추가된다.
+
+**Lineage**: SDS → DDS → **IDS**
