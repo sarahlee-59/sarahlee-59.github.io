@@ -151,43 +151,57 @@ Gaussian noise는 noisy latent를 구성하기 위해 직접 샘플링한 입력
 LPIPS는 원본과의 지각적 차이, DINO Dist는 원본과의 semantic 차이, CLIP은 target prompt와 편집 이미지의 일치도를 평가한다. PIE-Bench에서는 mask가 있는 경우 공식 masked evaluation protocol을 사용한다.
 
 ### Results
-**Quantitative results (Table 1. 데이터셋과 백본별 편집 성능 비교)**
-FlowEdit과 V-HOLD의 비교 결과는 다음과 같다.
+
+#### 원본을 얼마나 잘 보존했을까?
+두 백본과 두 데이터셋의 네 가지 조합 모두에서 V-HOLD의 DINO Dist가 비교 방법 중 가장 낮았다. 원본의 의미 정보를 더 잘 보존했다는 뜻이다. Target prompt와의 일치도(CLIP)는 FlowEdit과 비슷했고, LPIPS의 개선 여부는 조건에 따라 달랐다.
 
 ![Table 1](table1.png)
-**원본을 얼마나 잘 보존했을까?** 두 백본과 두 데이터셋의 네 가지 조합 모두에서 V-HOLD의 DINO Dist가 비교 방법 중 가장 낮았다. CLIP은 FlowEdit과 비슷했고, LPIPS가 개선됐는지는 실험 조건에 따라 달랐다.**
+_Table 1. Quantitative Comparison(데이터셋과 백본별 편집 성능)_
 
-**Figure 6. FlowEdit과 V-HOLD의 편집 결과 비교**
 ![Figure 6](fig6.png)
+_Figure 6. Qualitative Comparison(FlowEdit과 V-HOLD의 최종 편집 결과)_
 
-**Figure 3. Latent 업데이트 히트맵과 중간 편집 결과**
 ![Figure 3](fig3.png)
-Fig. 3의 latent update heatmap에서는 FlowEdit의 업데이트가 배경까지 넓게 나타나는 반면, V-HOLD는 편집 대상에 상대적으로 집중되는 모습을 보여준다. 중간 편집 결과에서도 V-HOLD가 원본 구조를 더 일관되게 유지했다.
+_Figure 3. Trajectory Stabilization Analysis(Latent 업데이트 히트맵과 중간 편집 결과)_
+Figure. 3에서 배경 쪽까지 보면 차이가 잘 드러난다. FlowEdit은 업데이트가 배경까지 넓게 퍼지고, V-HOLD는 편집 대상 쪽에 더 모여 있다. 중간 편집 이미지에서도 V-HOLD 쪽에 원본 구조가 더 잘 남아 있다.
 
-**Trajectory stability (Table 2. 방법별 방향 불안정성과 크기 변동성 비교)**
+#### 편집 경로는 얼마나 안정됐을까?
+1000개 샘플의 중앙값을 비교하면, FlowEdit 대비 방향 **Instability**은 SD3에서 **85.8%**, FLUX에서 **74.3%** 줄었다. **Update Volatility**은 각각 **58.0%**, **29.3%** 줄었다.
+
 ![Table 2](table2.png)
-**편집 경로는 얼마나 안정됐을까?** 1,000개 샘플의 중앙값을 보면 FlowEdit 대비 방향 불안정성은 SD3에서 **85.8%**, FLUX에서 **74.3%** 줄었다. 크기 변동성은 각각 **58.0%**, **29.3%** 줄었다.
+_Table 2. 방법별 Instability와 Update Volatility_
+Directional holding 구간에서는 같은 velocity를 쓰므로 벡터의 방향과 크기가 그대로다. 이 방식 자체가 두 지표를 낮추는 데 영향을 준다. 일부 inversion 기반 방법도 V-HOLD보다 Instability가 낮았으므로, 실제 편집 결과는 Table 1의 source preservation과 target alignment 지표까지 함께 봐야 한다.
 
-같은 벡터를 쓰는 구간 안에서는 방향과 크기가 그대로라 두 수치가 낮아지는 게 자연스럽다. 일부 inversion 기반 방법은 V-HOLD보다 방향 불안정성이 더 낮았다. 그래서 이 수치는 Table 1의 보존 지표와 프롬프트 일치도까지 같이 봐야 한다. Fig. 4 역시 실험에서 관찰한 상관관계를 보여준다.
 ![Figure 4](fig4.png)
+_Figure 4. Editing trajectory stability vs. editing quality_
+궤적이 불안정할수록 원본의 의미 정보가 더 많이 달라지는 경향이 보인다. Target prompt와의 일치도와는 관련성이 약했다. 이 그림은 실험에서 관찰한 상관관계를 보여준다.
+
+#### Computational efficiency
+
+V-HOLD는 한번 고른 velocity를 여러 스텝 동안 재사용해서 **velocity-field evaluations (NFE)** 횟수가 줄었다. Table 3에서 FLOPs와 **wall-clock editing time**도 줄었다. 이미지 한 장을 편집하는 데 FLUX.1-dev는 **6.94초**, SD3-medium은 **2.18초**가 걸렸다.
 
 ![Table 3](table3.png)
-**계산량도 줄었을까?** 유지 구간에서는 앞에서 구한 velocity를 재사용하므로 속도장 평가 횟수(NFE)가 줄었다. Table 3에서 FLOPs와 편집 시간도 감소했다. 이미지 한 장을 편집하는 데 FLUX.1-dev는 **6.94초**, SD3-medium은 **2.18초**가 걸렸다.
+_Table 3. NFE, FLOPs, wall-clock editing time 비교_
 
 ### Ablation
 
-**Table 4. 후보 선택 또는 벡터 유지를 뺀 실험**
-![Table 4](table4.png)
-Table 4에서는 candidate selection을 제거하거나 holding을 제거하여 각각의 효과를 분석한다. 둘 중 하나를 제거하면 모든 backbone/dataset 조합에서 DINO Dist가 증가했다. LPIPS와 CLIP의 변화는 조건에 따라 달랐다.
+**Candidate selection이나 directional holding을 빼면 어떻게 될까?** 둘 중 어느 쪽을 빼도 백본과 데이터셋의 네 가지 조합에서 모두 DINO Dist가 높아졌다. LPIPS와 CLIP의 변화는 조건에 따라 달랐다.
 
-**Figure 5. 후보 수와 유지 길이에 따른 편집 결과 비교**
+![Table 4](table4.png)
+_Table 4. Candidate Selection과 Directional Holding을 하나씩 뺀 결과._
+
+**후보는 몇 개를 만들고, 벡터는 얼마나 오래 쓸까?** $K$는 한 번에 만드는 후보 수이고, $H$는 고른 벡터를 사용하는 스텝 수다. $H$가 짧으면 벡터를 자주 다시 계산해서 스텝 사이의 변동을 줄이기 어렵다. 너무 길면 편집 도중에 방향을 바꿔야 할 때 대응하기 어렵다.
+
 ![Figure 5](fig5.png)
-$K$를 바꾸면 고를 수 있는 후보 수가 달라지고, $H$를 바꾸면 얼마나 자주 벡터를 다시 구할지가 달라진다. $H$가 짧으면 새로 추정할 때마다 생기는 변동을 줄이기 어렵고, 너무 길면 중간에 편집 방향을 바꿔야 할 때 대응하기 어렵다. Fig. 5에서도 설정에 따라 이미지에 어색한 부분이 생기거나 프롬프트가 충분히 반영되지 않았다. 저자들은 비교한 설정 중 $K=3$, $H=4$를 기본값으로 잡았다.
+_Fig. 5. 후보 수 $K$와 유지 길이 $H$에 따른 편집 결과._
+
+설정에 따라 이미지에 어색한 부분이 생기거나 프롬프트가 충분히 반영되지 않았다. 저자들은 비교한 설정 중 **$K=3$, $H=4$**를 기본값으로 썼다. 네 스텝마다 후보 세 개를 계산해 하나를 고르는 설정이다.
 
 ## 4. Limitations & Thoughts
 
 논문에서 제시한 한계는 편집 유형에 따라 trajectory stabilization의 효과가 달라질 수 있다는 점이다. 예를 들어 색상이나 질감만 바꾸는 국소적인 편집과 객체의 형태나 자세를 크게 바꾸는 편집은 필요한 방향 변화가 서로 다를 수 있다.
 Reference direction과 가장 유사한 후보가 항상 target prompt에 가장 잘 맞는 방향인 것은 아니다. 또한 선택한 방향을 오래 유지하면 timestep과 latent 상태의 변화에 대응하지 못할 수 있다.
+
 ---
 
 **Lineage:** Flow Matching / Rectified Flow 기반 생성 → Inversion-free Flow Editing (FlowEdit) → V-HOLD
