@@ -4,7 +4,7 @@ date: 2026-12-09 13:37:00 +0900
 categories: [Diffusion, Image Editing]
 tags: [flow-matching, flowedit, trajectory-stability, identity-preservation, training-free, eccv2026]
 math: true
-toc: true
+media_subpath: /assets/img/posts/v-hold/
 ---
 
 [Paper (ECCV)](https://eccv.ecva.net/virtual/2026/poster/5540)
