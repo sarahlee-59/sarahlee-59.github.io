@@ -69,7 +69,8 @@ _FlowEdit에서는 source prompt와 target prompt에 각각 대응하는 velocit
 ![Equation 3](eq3.png)
 _source와 target의 noisy latent는 동일한 Gaussian perturbation $\epsilon\sim\mathcal N(0,I)$를 이용하여 구성한다._
 
-여기서 $x^{\mathrm{src}}$는 원본 이미지의 latent 표현, $z_t$는 현재 편집 경로의 latent, $\sigma_t$는 noise level이다. $z_t^{\mathrm{tgt}}$는 최종 편집 이미지가 아니라 현재 편집 latent에 source와 같은 perturbation을 반영한 상태다.
+여기서 $x^{\mathrm{src}}$는 원본 이미지의 latent 표현, $z_t$는 현재 편집 경로의 latent, $\sigma_t$는 noise level이다. 
+$z_t^{\mathrm{tgt}}$는 최종 편집 이미지가 아니라 현재 편집 latent에 source와 같은 perturbation을 반영한 상태다.
 
 ![Equation 4](eq4.png)
 _하나의 noise sample만 사용하면 편집 방향이 우연히 샘플링된 noise에 영향을 받을 수 있으므로, FlowEdit은 여러 번 추정한 velocity 차이의 평균을 사용한다._
@@ -77,7 +78,8 @@ _하나의 noise sample만 사용하면 편집 방향이 우연히 샘플링된 
 ![Equation 5](eq5.png)
 _이렇게 얻은 편집 방향으로 latent를 업데이트한다._
 
-> $d_k$는 실제 latent 변화량 자체가 아니라 업데이트에 사용하는 velocity 벡터다. 실제 변화량은 $(\sigma_{k+1}-\sigma_k)d_k$이므로 timestep의 간격도 영향을 준다.
+> $d_k$는 실제 latent 변화량 자체가 아니라 업데이트에 사용하는 velocity 벡터다. 
+실제 변화량은 $(\sigma_{k+1}-\sigma_k)d_k$이므로 timestep의 간격도 영향을 준다.
 
 ### Measuring Trajectory Instability
 
@@ -87,18 +89,21 @@ _이렇게 얻은 편집 방향으로 latent를 업데이트한다._
 ![Equation 6](eq6.png)
 ![Equation 7](eq7.png)
 
-연속된 두 step의 편집 방향이 얼마나 유사한지 cosine similarity로 측정한다. 같은 방향이면 instability는 0이고, 방향이 크게 달라질수록 값이 커진다.
+연속된 두 step의 편집 방향이 얼마나 유사한지 cosine similarity로 측정한다. 
+같은 방향이면 instability는 0이고, 방향이 크게 달라질수록 값이 커진다.
 
 **2. Magnitude volatility (Eq. 8–9)**
 ![Equation 8](eq8.png)
 ![Equation 9](eq9.png)
-$\delta=10^{-8}$은 분모가 0에 가까워지는 것을 방지하기 위한 상수다. 직전 step에 비해 velocity의 크기가 얼마나 달라졌는지를 계산하고 전체 step에 대해 평균을 낸다.
+$\delta=10^{-8}$은 분모가 0에 가까워지는 것을 방지하기 위한 상수다. 
+직전 step에 비해 velocity의 크기가 얼마나 달라졌는지를 계산하고 전체 step에 대해 평균을 낸다.
 
 방향이 일정하더라도 크기는 크게 달라질 수 있고, 크기가 같더라도 방향은 달라질 수 있다. 그래서 두 특성을 별도로 측정한다.
 
 ### Candidate Selection
 ![Equation 10](eq10.png)
-_V-HOLD는 $H$ step마다 anchor를 설정한다. 각 anchor $a\in\{0,H,2H,\ldots\}$에서 $K$개의 Gaussian noise를 샘플링하고 편집 방향 후보를 계산한다._
+_V-HOLD는 $H$ step마다 anchor를 설정한다. 
+각 anchor $a\in\{0,H,2H,\ldots\}$에서 $K$개의 Gaussian noise를 샘플링하고 편집 방향 후보를 계산한다._
 
 ![Equation 11](eq11.png)
 ![Equation 12](eq12.png)
@@ -115,7 +120,9 @@ _첫 anchor에서는 첫 번째 후보를 reference direction으로 초기화한
 
 다음 anchor인 $a+H$에서 현재 latent와 timestep을 이용해 새로운 후보들을 계산한다.
 
-논문에서는 기본값으로 $K=3$, $H=4$를 사용한다. 즉, 네 step마다 세 개의 후보를 계산하고 그중 하나를 선택하여 네 step에 걸쳐 사용한다. 선택한 벡터의 방향뿐 아니라 크기도 유지되지만 실제 latent 변화량은 각 step의 noise level 차이에 따라 달라질 수 있다.
+논문에서는 기본값으로 $K=3$, $H=4$를 사용한다. 
+즉, 네 step마다 세 개의 후보를 계산하고 그중 하나를 선택하여 네 step에 걸쳐 사용한다. 
+선택한 벡터의 방향뿐 아니라 크기도 유지되지만 실제 latent 변화량은 각 step의 noise level 차이에 따라 달라질 수 있다.
 
 ### Why Direction Holding Works
 ![Equation 16](eq16.png)
@@ -128,7 +135,7 @@ _논문에서는 추정된 편집 방향을 다음과 같이 표현한다._
 
 **Gaussian noise $\epsilon$과 estimation noise $\xi_k$는 같은 것일까?**
 
-$\epsilon$은 noisy latent를 구성하기 위해 직접 샘플링한 입력 noise이고, $\xi_k$는 이 noise에 따라 달라진 velocity 추정값에서 발생하는 오차다. 따라서 둘은 서로 다른 공간에서 정의되며, 일반적으로 같은 값이 아니다.
+Gaussian noise는 noisy latent를 구성하기 위해 직접 샘플링한 입력 noise이고, estimation noise는 이 noise에 따라 달라진 velocity 추정값에서 발생하는 오차다. 따라서 둘은 서로 다른 공간에서 정의되며, 일반적으로 같은 값이 아니다.
 
 또한 실제 $d_k^*$를 알고 있어야 V-HOLD를 적용할 수 있는 것은 아니다. Reference direction은 이전에 선택한 벡터일 뿐, 정답 방향을 의미하지 않는다. V-HOLD는 추정 오차를 직접 제거하기보다 재추정에 따른 변동을 억제하는 방법이다.
 
@@ -139,24 +146,27 @@ $\epsilon$은 noisy latent를 구성하기 위해 직접 샘플링한 입력 noi
 - Datasets: PIE-Bench (700 editing pairs), FlowEdit-Data (300 editing pairs)
 - Backbones: SD3-medium, FLUX.1-dev
 - Baselines: DDIB, SDEdit, RFEdit, FireFlow, iRFDS, RF-Inversion, FlowAlign, FlowEdit (backbone별 비교 방법은 Table 1 참고)
-- Metrics: LPIPS$_{\mathrm{src}}$ ↓, DINO Dist$_{\mathrm{src}}$ ↓, CLIP$_{\mathrm{tgt}}$ ↑
+- Metrics: LPIPS, DINO Dist, CLIP
 - Random seeds: 0, 10, 42
 - Default: $K=3$, $H=4$
 
 LPIPS는 원본과의 지각적 차이, DINO Dist는 원본과의 semantic 차이, CLIP은 target prompt와 편집 이미지의 일치도를 평가한다. PIE-Bench에서는 mask가 있는 경우 공식 masked evaluation protocol을 사용한다.
 
 ### Results
-![Figure 6](fig6.png)
 **Quantitative results (Table 1)**
 FlowEdit과 V-HOLD의 비교 결과는 다음과 같다.
+![Figure 6](fig6.png)
+
 ![Table 1](table1.png)
-V-HOLD는 두 backbone과 두 dataset의 모든 조합에서 가장 낮은 DINO Dist를 기록했다(Table 1 전체 비교 기준). CLIP은 FlowEdit과 비슷한 수준을 유지했다. 다만 LPIPS까지 모든 조건에서 개선된 것은 아니다.
+V-HOLD는 두 backbone과 두 dataset의 모든 조합에서 가장 낮은 DINO Dist를 기록했다. CLIP은 FlowEdit과 비슷한 수준을 유지했다. 다만 LPIPS까지 모든 조건에서 개선된 것은 아니다.
 
 **Trajectory stability (Table 2)**
 ![Table 2](table2.png)
-위 값은 1,000개 샘플에 대한 중앙값이다. FlowEdit 대비 directional instability는 SD3에서 85.8%, FLUX에서 74.3% 감소했고, magnitude volatility는 각각 58.0%, 29.3% 감소했다.
+위 값은 1000개 샘플에 대한 중앙값이다. 
+FlowEdit 대비 directional instability는 SD3에서 85.8%, FLUX에서 74.3% 감소했고, magnitude volatility는 각각 58.0%, 29.3% 감소했다.
 
-단, inversion-based 방법 중에는 V-HOLD보다 instability가 낮은 방법도 있다. 또한 holding 구간 안에서는 동일한 벡터를 사용하므로 instability와 volatility가 낮아지는 것이 방법의 구조상 자연스럽다. 따라서 이 수치만으로 편집 방향의 정확성을 판단해서는 안 되고 최종 보존 및 편집 성능과 함께 해석해야 한다.
+단, inversion-based 방법 중에는 V-HOLD보다 instability가 낮은 방법도 있다. 
+또한 holding 구간 안에서는 동일한 벡터를 사용하므로 instability와 volatility가 낮아지는 것이 방법의 구조상 자연스럽다. 따라서 이 수치만으로 편집 방향의 정확성을 판단해서는 안 되고 최종 보존 및 편집 성능과 함께 해석해야 한다.
 
 ![Figure 3](fig3.png)
 Fig. 3의 latent update heatmap에서는 FlowEdit의 업데이트가 배경까지 넓게 나타나는 반면, V-HOLD는 편집 대상에 상대적으로 집중되는 모습을 보여준다. 중간 편집 결과에서도 V-HOLD가 원본 구조를 더 일관되게 유지했다.
@@ -171,9 +181,9 @@ Fig. 4에서는 trajectory instability와 DINO Dist, LPIPS, CLIP의 관계를 �
 ### Ablation
 
 ![Table 4](table4.png)
-![Figure 5](fig5.png)
-
 Table 4에서는 candidate selection을 제거하거나 holding을 제거하여 각각의 효과를 분석한다. 둘 중 하나를 제거하면 모든 backbone/dataset 조합에서 DINO Dist가 증가했다. LPIPS와 CLIP의 변화는 조건에 따라 달랐다.
+
+![Figure 5](fig5.png)
 
 Fig. 5에서는 후보 개수 $K$와 holding length $H$를 달리하여 편집 결과를 비교한다. $K$나 $H$가 지나치게 작으면 불안정한 업데이트가 발생할 수 있고, 반대로 너무 큰 설정에서는 편집 과정의 변화에 유연하게 대응하지 못해 artifact나 prompt와 맞지 않는 결과가 발생할 수 있다.
 
@@ -182,7 +192,6 @@ Fig. 5에서는 후보 개수 $K$와 holding length $H$를 달리하여 편집 �
 ## 4. Limitations & Thoughts
 
 논문에서 제시한 한계는 편집 유형에 따라 trajectory stabilization의 효과가 달라질 수 있다는 점이다. 예를 들어 색상이나 질감만 바꾸는 국소적인 편집과 객체의 형태나 자세를 크게 바꾸는 편집은 필요한 방향 변화가 서로 다를 수 있다.
-
 Reference direction과 가장 유사한 후보가 항상 target prompt에 가장 잘 맞는 방향인 것은 아니다. 또한 선택한 방향을 오래 유지하면 timestep과 latent 상태의 변화에 대응하지 못할 수 있다.
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "[Paper Review] Identity-preserving Distillation Sampling by Fixed-Point Iterator (CVPR 2025)"
-date: 2026-12-07 13:00:00 +0900
+date: 2026-12-07 13:00:00
 categories: [Diffusion, Image Editing]
 tags: [stable-diffusion, score-distillation, optimization-based, identity-preservation, training-free, cvpr2025]
 math: true
@@ -10,7 +10,6 @@ media_subpath: /assets/img/posts/ids/
 [Paper (arXiv)](https://arxiv.org/abs/2502.19930)
 
 > IDS는 DDS가 무작위 Gaussian noise로 편집 gradient를 계산하던 과정을, FPR로 얻은 guided noise를 사용하는 방식으로 바꿔서 편집 중에도 원본 이미지의 identity를 지킨다.
-{: .prompt-info }
 
 ## 1. Overview
 
