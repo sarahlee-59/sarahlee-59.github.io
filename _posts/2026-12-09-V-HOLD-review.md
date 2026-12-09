@@ -1,6 +1,6 @@
 ---
 title: "[Paper Review] V-HOLD: Stabilizing Flow Trajectories to Rethink the Edit–Preservation Trade-off (ECCV 2026)"
-date: 2026-12-09 13:37:00
+date: 2026-12-09 13:37:00 _0900
 categories: [Diffusion, Image Editing]
 tags: [flow-matching, flowedit, trajectory-stability, identity-preservation, training-free, eccv2026]
 math: true
